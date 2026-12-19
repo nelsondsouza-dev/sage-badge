@@ -97,12 +97,12 @@ fn parses_join_command() {
         "--project-dir",
         project_arg,
     ]);
+    assert_eq!(cli.harness.as_deref(), Some("claude-code"));
     match cli.command {
         Command::Join(args) => {
             assert_eq!(args.code, "invite-code");
-            assert_eq!(args.harness, "claude-code");
             assert_eq!(
-                Harness::parse(&args.harness)
+                Harness::parse(cli.harness.as_deref().expect("harness present"))
                     .expect("harness parses")
                     .as_str(),
                 "claude-code"
@@ -177,10 +177,11 @@ fn parses_external_operation_fallback() {
     match cli.command {
         Command::External(args) => {
             assert_eq!(args.first().map(String::as_str), Some("whoami"));
-            let parsed = super::parse_external(args).expect("external args parse");
+            let (parsed, ext_harness) = super::parse_external(args).expect("external args parse");
             assert_eq!(parsed.name, "whoami");
             assert_eq!(parsed.json, "{\"verbose\":true}");
             assert_eq!(parsed.command_id.as_deref(), Some("cmd-2"));
+            assert!(ext_harness.is_none());
         }
         other => panic!("expected external fallback, got {other:?}"),
     }
@@ -238,5 +239,52 @@ fn parses_cutover_import_command() {
             assert!(args.db.is_none());
         }
         other => panic!("expected cutover-import, got {other:?}"),
+    }
+}
+
+#[test]
+fn cli_command_definition_is_valid() {
+    use clap::CommandFactory;
+    Cli::command().debug_assert();
+}
+
+#[test]
+fn explicit_harness_flag_overrides_claude_code_session_env() {
+    let cli = parse(&["badge", "op", "check", "--harness", "opencode"]);
+    assert_eq!(cli.harness.as_deref(), Some("opencode"));
+
+    let resolved = super::resolve_harness(cli.harness.as_deref(), &|key| match key {
+        "CLAUDE_CODE_SESSION_ID" => Some("claude-sess-123".to_string()),
+        _ => None,
+    })
+    .expect("harness resolves");
+    assert_eq!(resolved, Harness::OpenCode);
+
+    let env_override = super::resolve_harness(None, &|key| match key {
+        "SAGE_BADGE_HARNESS" => Some("opencode".to_string()),
+        "CLAUDE_CODE_SESSION_ID" => Some("claude-sess-123".to_string()),
+        _ => None,
+    })
+    .expect("env harness resolves");
+    assert_eq!(env_override, Harness::OpenCode);
+
+    let auto = super::resolve_harness(None, &|key| match key {
+        "CLAUDE_CODE_SESSION_ID" => Some("claude-sess-123".to_string()),
+        _ => None,
+    })
+    .expect("auto-detect resolves");
+    assert_eq!(auto, Harness::ClaudeCode);
+}
+
+#[test]
+fn external_subcommand_accepts_harness_flag() {
+    let cli = parse(&["badge", "check", "--harness", "opencode"]);
+    match cli.command {
+        Command::External(args) => {
+            let (parsed, ext_harness) = super::parse_external(args).expect("external parses");
+            assert_eq!(parsed.name, "check");
+            assert_eq!(ext_harness.as_deref(), Some("opencode"));
+        }
+        other => panic!("expected external, got {other:?}"),
     }
 }

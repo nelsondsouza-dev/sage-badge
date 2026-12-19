@@ -1,4 +1,4 @@
-//! Unprivileged Landlock confinement for launched agents (ADR-0054 §7).
+//! Unprivileged Landlock confinement for launched agents.
 //!
 //! [`apply_landlock`] restricts the calling thread with a kernel Landlock
 //! ruleset. The confinement is *irreversible* for that thread and is inherited

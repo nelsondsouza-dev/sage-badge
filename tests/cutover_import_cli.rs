@@ -1,4 +1,4 @@
-//! Integration tests for `badge cutover-import` (ADR-0054).
+//! Integration tests for `badge cutover-import`.
 
 use std::path::Path;
 use std::process::Command;

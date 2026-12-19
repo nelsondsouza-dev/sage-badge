@@ -1,4 +1,4 @@
-//! Named launcher credentials (Finding #2).
+//! Named launcher credentials.
 //!
 //! Launchers hold a 32-byte random secret stored only as its SHA-256 hash,
 //! may be registered by an active owner or chief, rotated only by the active

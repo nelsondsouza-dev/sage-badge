@@ -1,4 +1,4 @@
-//! End-to-end security & latency matrix for ADR-0054.
+//! End-to-end security & latency matrix.
 //!
 //! Every scenario drives the real `BadgeStore` (SQLite under `tempfile::tempdir`),
 //! a real `server::spawn_server` bound to `127.0.0.1:0`, and a real
@@ -6,11 +6,6 @@
 //! bootstrap owner session below: the owner device-code flow needs an existing
 //! owner session to approve its first code, so the harness opens one directly
 //! through the real store and then exercises the device flow over HTTP.
-//!
-//! `src/server.rs` and `src/client.rs` are Wave 3 contracts that return
-//! `... Wave 3 pending` until Gate 3 lands. In that state each scenario is
-//! skipped with a clear message instead of failing; as soon as the real
-//! transports land the same tests run end-to-end without changes.
 
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -369,7 +364,7 @@ fn percentile(sorted: &[u128], percent: u128) -> u128 {
     sorted[index.min(sorted.len() - 1)]
 }
 
-/// ADR-0054 E2E #1 — the `@mexia` case.
+/// Client binding mismatch replay is refused and alerted.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn binding_mismatch_replay_is_refused_and_alerted() -> Result<()> {
     let harness = start_harness().await?;
@@ -439,7 +434,7 @@ async fn binding_mismatch_replay_is_refused_and_alerted() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #2 — second-session refusal plus atomic rejoin.
+/// Second-session refusal plus atomic rejoin.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn second_session_alert_and_atomic_rejoin() -> Result<()> {
     let harness = start_harness().await?;
@@ -509,7 +504,7 @@ async fn second_session_alert_and_atomic_rejoin() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #3 — zero-cache `check` after revoke, suspend, and reinstate.
+/// Zero-cache `check` after revoke, suspend, and reinstate.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn check_is_immediate_after_revoke_suspend_and_reinstate() -> Result<()> {
     let harness = start_harness().await?;
@@ -582,7 +577,7 @@ async fn check_is_immediate_after_revoke_suspend_and_reinstate() -> Result<()> {
         .expect_err("suspended badge must fail the next check");
     assert_refused(&suspended_error, &["session_not_live", "badge_not_valid"]);
 
-    // Reinstate: the old suspended session stays dead (Finding #5).
+    // Reinstate: the old suspended session stays dead.
     let reinstated = op_ok(
         &owner,
         "badge-reinstate",
@@ -639,7 +634,7 @@ async fn check_is_immediate_after_revoke_suspend_and_reinstate() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #4 — one-time invite redemption and lazy expiry.
+/// One-time invite redemption and lazy expiry.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn invites_are_one_time_and_expire_lazily() -> Result<()> {
     let harness = start_harness().await?;
@@ -697,7 +692,7 @@ async fn invites_are_one_time_and_expire_lazily() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #5 — owner passkey device flow, lock-out protection, chief rules.
+/// Owner passkey device flow, lock-out protection, and chief rules.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn owner_passkey_device_flow_and_privileged_rules() -> Result<()> {
     let harness = start_harness().await?;
@@ -780,7 +775,7 @@ async fn owner_passkey_device_flow_and_privileged_rules() -> Result<()> {
         .expect_err("the owner badge may never be retired");
     assert_refused(&retire_error, &["OwnerNeverLockedOut"]);
 
-    // No invite may offer the owner or chief kinds (Finding #1).
+    // No invite may offer the owner or chief kinds.
     for kind in ["owner", "chief"] {
         let error = owner
             .op(
@@ -859,7 +854,7 @@ async fn owner_passkey_device_flow_and_privileged_rules() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #6 — the guest audience wall (`GuestNeverInHouse`).
+/// Guest audience wall (`GuestNeverInHouse`).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn guest_audience_wall_holds_in_both_directions() -> Result<()> {
     let harness = start_harness().await?;
@@ -942,7 +937,7 @@ async fn guest_audience_wall_holds_in_both_directions() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #7 — event stream catch-up with strictly monotonic `seq`.
+/// Event stream catch-up with strictly monotonic `seq`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn stream_sequences_are_monotonic_with_exact_kinds() -> Result<()> {
     let harness = start_harness().await?;
@@ -961,7 +956,7 @@ async fn stream_sequences_are_monotonic_with_exact_kinds() -> Result<()> {
     let events: Vec<StreamEvent> = owner.stream(0, 100).await?;
     assert!(!events.is_empty(), "stream must contain catch-up events");
 
-    // T14 cross-check: stream payloads never carry raw credentials.
+    // Stream payloads never carry raw credentials.
     let rendered = serde_json::to_string(&events)?;
     assert_no_secret(&rendered, FAKE_SECRET, "stream events");
     assert_no_secret(&rendered, &owner_credential_text(&harness), "stream events");
@@ -1002,7 +997,7 @@ fn owner_credential_text(harness: &Harness) -> String {
     harness.owner_credential.expose().to_string()
 }
 
-/// ADR-0054 E2E #8 (T14) — credentials never appear in errors, audit, or stream.
+/// Credentials never appear in errors, audit, or stream.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn credentials_never_appear_in_errors_audit_or_stream() -> Result<()> {
     let harness = start_harness().await?;
@@ -1078,7 +1073,7 @@ async fn credentials_never_appear_in_errors_audit_or_stream() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #9 (T10) — cross-site Origin is refused at the transport edge.
+/// Cross-site Origin is refused at the transport edge.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cross_site_origin_is_refused() -> Result<()> {
     let harness = start_harness().await?;
@@ -1123,7 +1118,7 @@ async fn cross_site_origin_is_refused() -> Result<()> {
     Ok(())
 }
 
-/// ADR-0054 E2E #10 — loopback `check` latency percentiles.
+/// Loopback `check` latency percentiles.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn loopback_check_latency_percentiles() -> Result<()> {
     let harness = start_harness().await?;

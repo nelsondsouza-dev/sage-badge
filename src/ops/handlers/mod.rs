@@ -1,5 +1,5 @@
 //! Operation handlers. Authentication (session / launcher / admin / owner)
-//! always runs before domain payload parsing (ADR-0054 §8).
+//! always runs before domain payload parsing.
 
 mod admin;
 mod launcher;

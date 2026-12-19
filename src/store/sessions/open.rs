@@ -169,7 +169,6 @@ fn close_live_agent_sessions(
 }
 
 impl BadgeStore {
-    // The eight-argument shape is fixed by the Wave 2 store contract.
     #[expect(
         clippy::too_many_arguments,
         reason = "public store contract fixes the argument list"

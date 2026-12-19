@@ -1,4 +1,4 @@
-//! `badge` command-line interface (ADR-0054).
+//! `badge` command-line interface.
 //!
 //! The CLI is a thin transport adapter over the same operation table used by
 //! HTTP and MCP. `badge op <name>` (and the external-subcommand fallback
@@ -38,6 +38,13 @@ pub struct Cli {
         default_value = "http://127.0.0.1:4295"
     )]
     pub url: String,
+    #[arg(
+        long,
+        global = true,
+        env = "SAGE_BADGE_HARNESS",
+        value_parser = ["claude-code", "codex", "opencode", "gemini"]
+    )]
+    pub harness: Option<String>,
     #[command(subcommand)]
     pub command: Command,
 }
@@ -99,11 +106,6 @@ pub struct InitArgs {
 pub struct JoinArgs {
     /// One-time invite code.
     pub code: String,
-    #[arg(
-        long,
-        value_parser = ["claude-code", "codex", "opencode", "gemini"]
-    )]
-    pub harness: String,
     #[arg(long)]
     pub project_dir: Option<PathBuf>,
 }
@@ -150,18 +152,19 @@ pub async fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Serve(args) => serve(args).await,
-        Command::Init(args) => init(&cli.url, args).await,
-        Command::Join(args) => join_badge(&cli.url, args).await,
-        Command::Mcp(args) => run_mcp(args).await,
+        Command::Init(args) => init(&cli.url, cli.harness.as_deref(), args).await,
+        Command::Join(args) => join_badge(&cli.url, cli.harness.as_deref(), args).await,
+        Command::Mcp(args) => run_mcp(cli.harness.as_deref(), args).await,
         Command::CutoverImport(args) => crate::cutover_cli::run(&args),
         Command::Ops => {
             list_ops();
             Ok(())
         }
-        Command::Op(args) => run_op(&cli.url, args).await,
+        Command::Op(args) => run_op(&cli.url, cli.harness.as_deref(), args).await,
         Command::External(args) => {
-            let args = parse_external(args)?;
-            run_op(&cli.url, args).await
+            let (args, ext_harness) = parse_external(args)?;
+            let harness = ext_harness.as_deref().or(cli.harness.as_deref());
+            run_op(&cli.url, harness, args).await
         }
     }
 }
@@ -229,7 +232,7 @@ fn owner_credential(raw: Option<String>) -> Result<Option<PasskeyCredential>> {
     Ok(Some(credential))
 }
 
-async fn init(url: &str, args: InitArgs) -> Result<()> {
+async fn init(url: &str, harness: Option<&str>, args: InitArgs) -> Result<()> {
     let value = match args.db {
         Some(db) => {
             let store = BadgeStore::open(&db)?;
@@ -245,7 +248,7 @@ async fn init(url: &str, args: InitArgs) -> Result<()> {
             let token = std::env::var("SAGE_BADGE_INIT_TOKEN")
                 .ok()
                 .filter(|value| !value.trim().is_empty());
-            let client = BadgeClient::new(url.to_string(), cli_fingerprint());
+            let client = BadgeClient::new(url.to_string(), cli_fingerprint(harness)?);
             let client = match token {
                 Some(token) => client.with_init_token(Secret::new(token)),
                 None => client,
@@ -262,8 +265,10 @@ async fn init(url: &str, args: InitArgs) -> Result<()> {
     print_value(&value)
 }
 
-async fn join_badge(url: &str, args: JoinArgs) -> Result<()> {
-    let harness = Harness::parse(&args.harness)?;
+async fn join_badge(url: &str, harness_arg: Option<&str>, args: JoinArgs) -> Result<()> {
+    let raw_harness = harness_arg
+        .ok_or_else(|| anyhow!("--harness (or SAGE_BADGE_HARNESS) is required for `badge join`"))?;
+    let harness = Harness::parse(raw_harness)?;
     let project_dir = match args.project_dir {
         Some(dir) => dir,
         None => std::env::current_dir().context("resolve current directory")?,
@@ -313,7 +318,7 @@ async fn join_badge(url: &str, args: JoinArgs) -> Result<()> {
     Ok(())
 }
 
-async fn run_mcp(args: McpArgs) -> Result<()> {
+async fn run_mcp(harness: Option<&str>, args: McpArgs) -> Result<()> {
     let db_path = args.db.clone().unwrap_or_else(default_db_path);
     let store = Arc::new(BadgeStore::open(&db_path)?);
     let owner_login = args.owner_login.clone().unwrap_or_default();
@@ -336,7 +341,7 @@ async fn run_mcp(args: McpArgs) -> Result<()> {
     let auth = CallerAuth {
         session_secret,
         launcher_secret: None,
-        fingerprint: mcp_fingerprint(),
+        fingerprint: mcp_fingerprint(harness)?,
         peer: None,
         passkey_assertion: None,
         init_setup_token: None,
@@ -360,9 +365,9 @@ fn list_ops() {
     }
 }
 
-async fn run_op(url: &str, args: OpArgs) -> Result<()> {
+async fn run_op(url: &str, harness: Option<&str>, args: OpArgs) -> Result<()> {
     let payload: Value = serde_json::from_str(&args.json).context("parse --json payload")?;
-    let mut client = BadgeClient::new(url.to_string(), cli_fingerprint());
+    let mut client = BadgeClient::new(url.to_string(), cli_fingerprint(harness)?);
     if let Some(path) = args.session_file {
         client = client.with_session(read_session_secret(&path)?);
     }
@@ -382,7 +387,7 @@ async fn run_op(url: &str, args: OpArgs) -> Result<()> {
     print_value(&value)
 }
 
-fn parse_external(args: Vec<String>) -> Result<OpArgs> {
+fn parse_external(args: Vec<String>) -> Result<(OpArgs, Option<String>)> {
     let mut iter = args.into_iter();
     let name = iter
         .next()
@@ -390,6 +395,7 @@ fn parse_external(args: Vec<String>) -> Result<OpArgs> {
     let mut json_payload = "{}".to_string();
     let mut command_id = None;
     let mut session_file = None;
+    let mut harness = None;
     while let Some(arg) = iter.next() {
         if let Some(value) = arg.strip_prefix("--json=") {
             json_payload = value.to_string();
@@ -397,6 +403,8 @@ fn parse_external(args: Vec<String>) -> Result<OpArgs> {
             command_id = Some(value.to_string());
         } else if let Some(value) = arg.strip_prefix("--session-file=") {
             session_file = Some(PathBuf::from(value));
+        } else if let Some(value) = arg.strip_prefix("--harness=") {
+            harness = Some(value.to_string());
         } else {
             match arg.as_str() {
                 "--json" => {
@@ -416,16 +424,25 @@ fn parse_external(args: Vec<String>) -> Result<OpArgs> {
                             .ok_or_else(|| anyhow!("--session-file requires a path"))?,
                     ));
                 }
+                "--harness" => {
+                    harness = Some(
+                        iter.next()
+                            .ok_or_else(|| anyhow!("--harness requires a value"))?,
+                    );
+                }
                 other => bail!("unknown argument '{other}' for operation '{name}'"),
             }
         }
     }
-    Ok(OpArgs {
-        name,
-        json: json_payload,
-        command_id,
-        session_file,
-    })
+    Ok((
+        OpArgs {
+            name,
+            json: json_payload,
+            command_id,
+            session_file,
+        },
+        harness,
+    ))
 }
 
 pub(crate) fn print_value(value: &Value) -> Result<()> {
@@ -452,12 +469,14 @@ pub(crate) fn default_db_path() -> PathBuf {
     join::badge_home().join("badge.db")
 }
 
-fn cli_fingerprint() -> Fingerprint {
-    fingerprint_for(&detect_harness())
+fn cli_fingerprint(harness: Option<&str>) -> Result<Fingerprint> {
+    let resolved = resolve_harness(harness, &|key| std::env::var(key).ok())?;
+    Ok(fingerprint_for(&resolved))
 }
 
-fn mcp_fingerprint() -> Fingerprint {
-    fingerprint_for(&detect_harness())
+fn mcp_fingerprint(harness: Option<&str>) -> Result<Fingerprint> {
+    let resolved = resolve_harness(harness, &|key| std::env::var(key).ok())?;
+    Ok(fingerprint_for(&resolved))
 }
 
 fn fingerprint_for(harness: &Harness) -> Fingerprint {
@@ -465,9 +484,24 @@ fn fingerprint_for(harness: &Harness) -> Fingerprint {
     join::collect_fingerprint(*harness, &|key| std::env::var(key).ok(), &cwd)
 }
 
-fn detect_harness() -> Harness {
-    let lookup = |key: &str| std::env::var(key).ok();
-    let has = |keys: &[&str]| keys.iter().any(|key| lookup(key).is_some());
+pub(crate) fn resolve_harness(
+    explicit: Option<&str>,
+    lookup: &dyn Fn(&str) -> Option<String>,
+) -> Result<Harness> {
+    if let Some(raw) = explicit.filter(|value| !value.trim().is_empty()) {
+        return Ok(Harness::parse(raw)?);
+    }
+    if let Some(raw) = lookup("SAGE_BADGE_HARNESS").filter(|value| !value.trim().is_empty()) {
+        return Ok(Harness::parse(&raw)?);
+    }
+    Ok(detect_harness(lookup))
+}
+
+fn detect_harness(lookup: &dyn Fn(&str) -> Option<String>) -> Harness {
+    let has = |keys: &[&str]| {
+        keys.iter()
+            .any(|key| lookup(key).is_some_and(|value| !value.trim().is_empty()))
+    };
     if has(&["CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID"]) {
         Harness::ClaudeCode
     } else if has(&["CODEX_SESSION_ID", "CODEX_THREAD_ID"]) {

@@ -1,5 +1,4 @@
-//! Owner passkey ceremony bound to the owner's tailnet login
-//! (ADR-0054 & Finding #10).
+//! Owner passkey ceremony bound to the owner's tailnet login.
 //!
 //! Owner web/CLI sessions open only via a passkey ceremony on the owner's own
 //! device. [`TailnetPasskeyVerifier`] is the fail-closed gate for that

@@ -182,7 +182,7 @@ pub(super) fn crew_request(ctx: &Ctx<'_>, map: &Map<String, Value>) -> HandlerRe
 
 pub(super) fn link(ctx: &Ctx<'_>, map: &Map<String, Value>) -> HandlerResult {
     let caller = require_session(ctx)?;
-    // Finding #1: owner and chief can never use link sign-in.
+    // Owner and chief can never use link sign-in.
     if caller.badge.kind.is_privileged() {
         return Err(refused(
             "link_forbidden",

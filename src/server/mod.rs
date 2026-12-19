@@ -1,4 +1,4 @@
-//! ADR-0054 HTTP/SSE transport (Wave 3).
+//! HTTP/SSE transport for the badge office.
 //!
 //! The server binds a loopback/tailnet address and exposes the badge
 //! operation table over `POST /api/badge/v1/ops/{name}`, a check endpoint,

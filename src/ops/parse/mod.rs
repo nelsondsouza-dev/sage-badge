@@ -2,7 +2,7 @@
 //!
 //! Transport layers (CLI, HTTP, MCP) all funnel into `dispatch` with a
 //! `serde_json::Value`. The helpers here accept the canonical snake-case
-//! field names from ADR-0054 as well as a small set of obvious aliases, and
+//! field names as well as a small set of obvious aliases, and
 //! never panic: every failure is expressed as an `invalid_payload` refusal
 //! (or `None` for optional-field probes used before authentication).
 

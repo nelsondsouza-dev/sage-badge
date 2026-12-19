@@ -1,4 +1,4 @@
-//! Pure state machines for badges, sessions, and invites (ADR-0054).
+//! Pure state machines for badges, sessions, and invites.
 //!
 //! The `*_next` functions encode the exact TLA+ edges from `SPEC.md`:
 //! every allowed transition returns `Ok(next)`, every other
@@ -200,8 +200,7 @@ fn invalid_invite_transition(life: InviteLife, event: InviteEvent) -> Refusal {
 
 /// Pure badge transition, matching `BadgeEdges` in `SPEC.md` exactly.
 ///
-/// `TermEnd` is allowed from both `Active` and `Suspended` (Finding #7),
-/// as is `Retire`.
+/// `TermEnd` is allowed from both `Active` and `Suspended`, as is `Retire`.
 pub fn badge_next(life: BadgeLife, event: BadgeEvent) -> Result<BadgeLife, Refusal> {
     match (life, event) {
         (BadgeLife::None, BadgeEvent::Issue) => Ok(BadgeLife::Active),
@@ -259,7 +258,7 @@ pub fn is_invite_live(life: InviteLife, until_ms: i64, now_ms: i64) -> bool {
     life == InviteLife::Minted && now_ms < until_ms
 }
 
-/// Session-opening path policy (ADR-0054 Findings #1 and #10).
+/// Session-opening path policy.
 ///
 /// - `Passkey`: only `Kind::Owner` on the owner's device (`on_owner_device`).
 /// - `Link`: never `Owner`/`Chief`, and requires a live session.

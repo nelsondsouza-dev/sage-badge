@@ -1,4 +1,4 @@
-//! Telemetry attribute contracts (ADR-0051) and the `Secret` boundary (ADR-0054 T14).
+//! Telemetry attribute contracts and the `Secret` redaction boundary.
 //!
 //! Every event emitted by sage-badge uses the dotted attribute names below
 //! (`gen_ai.agent.id`, `gen_ai.agent.name`, `sage.badge.session`,
@@ -32,8 +32,7 @@ pub const SAGE_BADGE_OUTCOME: &str = "sage.badge.outcome";
 /// `sage.trace_id`: the caller's trace/correlator identifier.
 pub const SAGE_TRACE_ID: &str = "sage.trace_id";
 
-/// A structured telemetry event using the exact ADR-0051/ADR-0054 dotted
-/// JSON field names.
+/// A structured telemetry event using the canonical dotted JSON field names.
 ///
 /// Field values must be treated as log-bound: a `Secret` (session credential,
 /// invite code, ...) must never be stored in any field. Construct events via

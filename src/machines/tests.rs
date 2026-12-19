@@ -262,7 +262,7 @@ fn renew_until_capped_and_lazy_refusals() {
 
 #[test]
 fn path_ok_passkey_owner_on_device_only() {
-    // Owner on own device: the one allowed passkey path (Finding #10).
+    // Owner on own device: the one allowed passkey path.
     assert!(path_ok(Kind::Owner, SessionVia::Passkey, true, false).is_ok());
     assert!(path_ok(Kind::Owner, SessionVia::Passkey, true, true).is_ok());
     // Off-device owner passkey is rejected.
@@ -286,7 +286,7 @@ fn path_ok_passkey_owner_on_device_only() {
 #[test]
 fn path_ok_rejects_invite_and_link_for_owner_and_chief() {
     for kind in [Kind::Owner, Kind::Chief] {
-        // Invite may never offer owner/chief sessions (Finding #1),
+        // Invite may never offer owner/chief sessions,
         // regardless of device / live-session flags.
         assert!(path_ok(kind, SessionVia::Invite, true, true).is_err());
         assert!(path_ok(kind, SessionVia::Invite, false, false).is_err());

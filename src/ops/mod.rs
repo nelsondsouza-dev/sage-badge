@@ -1,8 +1,8 @@
-//! ADR-0054 Operation Table.
+//! Operation Table.
 //!
 //! [`OP_SPECS`] is the single source of truth used by CLI, HTTP, and MCP parity
 //! checks. [`dispatch`] enforces caller authentication *before* any domain
-//! payload is parsed (ADR-0054 §8), records one telemetry span per operation,
+//! payload is parsed, records one telemetry span per operation,
 //! and exposes secret material only through the single returned JSON field
 //! (`credential`, `code`, or `user_code`).
 
@@ -56,7 +56,7 @@ const fn op(name: &'static str, access: OpAccess, is_write: bool, summary: &'sta
     }
 }
 
-/// The canonical ADR-0054 operation table.
+/// The canonical operation table.
 ///
 /// Keep this table in one place so every transport advertises identical names,
 /// access classes, write/read classification, and summaries.
