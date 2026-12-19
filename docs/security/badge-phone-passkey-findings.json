@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T1",
+    "title": "return_to open redirect, prefix match, or query/fragment smuggling",
+    "disposition": "verified",
+    "evidence_categories": ["unit"]
+  },
+  {
+    "id": "T2",
+    "title": "exchange code replay, door mismatch, expiry >= 60s, or plaintext code on disk",
+    "disposition": "verified",
+    "evidence_categories": ["unit"]
+  },
+  {
+    "id": "T3",
+    "title": "revoked/ended session or suspended/non-owner badge mints or exchanges code or extends lifetime",
+    "disposition": "verified",
+    "evidence_categories": ["unit"]
+  },
+  {
+    "id": "T4",
+    "title": "relying party accepts revoked, ended, expired, mismatched, non-passkey, or suspended-badge phone session via session-status",
+    "disposition": "verified",
+    "evidence_categories": ["unit"]
+  }
+]

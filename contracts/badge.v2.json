@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contract:badge:v2",
+  "title": "Badge, version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "handle",
+    "name",
+    "note",
+    "kind",
+    "bearer",
+    "audience",
+    "project",
+    "manager",
+    "runtime",
+    "term",
+    "limits",
+    "created_by",
+    "requested_by",
+    "created_at",
+    "life"
+  ],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "id": { "type": "string", "format": "uuid" },
+    "handle": { "type": "string", "pattern": "^[a-z]{3,16}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "note": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "kind": { "enum": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"] },
+    "bearer": { "enum": ["person", "agent"] },
+    "audience": { "enum": ["in_house", "guest"] },
+    "project": { "type": ["string", "null"] },
+    "manager": { "type": ["string", "null"] },
+    "runtime": {
+      "type": "object",
+      "required": ["harness"],
+      "properties": {
+        "harness": { "type": "string" },
+        "model": { "type": ["string", "null"] }
+      }
+    },
+    "term": {
+      "oneOf": [
+        { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "standing" } } },
+        { "type": "object", "required": ["kind", "until"], "properties": { "kind": { "const": "until" }, "until": { "type": "integer" } } }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "required": ["crew_limit", "max_sessions", "max_web_sessions"],
+      "properties": {
+        "crew_limit": { "type": "integer", "minimum": 0 },
+        "max_sessions": { "type": "integer", "minimum": 1 },
+        "max_web_sessions": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "created_by": { "type": "string", "format": "uuid" },
+    "requested_by": { "type": ["string", "null"], "format": "uuid" },
+    "created_at": { "type": "integer" },
+    "life": { "enum": ["active", "suspended", "retired"] }
+  }
+}

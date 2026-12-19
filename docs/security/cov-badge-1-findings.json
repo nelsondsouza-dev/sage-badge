@@ -1,0 +1,31 @@
+[
+  {
+    "id": "T1",
+    "title": "Session sweep and lifecycle methods retire term-ended badges, revoke live sessions, lapse expired sessions/invites, enforce owner_device_required and badge_not_valid, and record binding_mismatch alerts and audit/stream events",
+    "disposition": "verified",
+    "tests": [
+      "sweep_retires_term_ended_badges_revokes_live_sessions_and_skips_future_and_ongoing",
+      "sweep_lapses_expired_sessions_by_until_and_max_until_and_minted_invites",
+      "renew_session_enforces_existence_liveness_badge_validity_owner_device_and_binding",
+      "end_and_revoke_session_enforce_privilege_state_and_audit_stream",
+      "check_credential_and_list_sessions_cover_refusals_and_all_four_filters"
+    ],
+    "evidence_categories": [
+      "unit"
+    ]
+  },
+  {
+    "id": "T2",
+    "title": "Session-authenticated ops handlers enforce self vs privileged boundaries on badge-show/badge-list/session-end, block link issuance for owner/chief, and enforce owner and passkey checks on device-approve before payload parse",
+    "disposition": "verified",
+    "tests": [
+      "whoami_badge_show_and_badge_list_enforce_self_vs_privileged_boundaries",
+      "session_list_door_list_session_renew_and_session_end_enforce_authz",
+      "crew_request_link_and_pool_free_enforce_privileged_link_ban",
+      "device_approve_enforces_owner_and_passkey_before_payload_parse"
+    ],
+    "evidence_categories": [
+      "unit"
+    ]
+  }
+]

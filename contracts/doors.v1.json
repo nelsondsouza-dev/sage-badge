@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "services": {
+    "commons": {
+      "rights": {
+        "read": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"],
+          "defaults": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"],
+          "params": null
+        },
+        "post": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"],
+          "defaults": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"],
+          "params": null
+        }
+      }
+    },
+    "docket": {
+      "rights": {
+        "read": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"],
+          "defaults": ["owner", "chief", "manager", "member", "session", "worker", "reviewer", "visitor"],
+          "params": null
+        },
+        "file": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker", "reviewer"],
+          "defaults": ["owner", "chief", "manager", "member", "session"],
+          "params": null
+        },
+        "describe": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker", "reviewer"],
+          "defaults": ["owner", "chief", "manager", "member", "session"],
+          "params": null
+        },
+        "decide": {
+          "ceilings": ["owner", "chief"],
+          "defaults": ["owner", "chief"],
+          "params": null
+        },
+        "plan": {
+          "ceilings": ["owner", "chief", "manager"],
+          "defaults": ["owner", "chief", "manager"],
+          "params": null
+        },
+        "claim": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker"],
+          "defaults": ["owner", "chief", "manager", "worker"],
+          "params": "max_live"
+        },
+        "review": {
+          "ceilings": ["owner", "chief", "manager", "member", "reviewer"],
+          "defaults": ["owner", "chief", "reviewer"],
+          "params": null
+        },
+        "administer": {
+          "ceilings": ["owner", "chief"],
+          "defaults": ["owner", "chief"],
+          "params": null
+        }
+      }
+    },
+    "bob": {
+      "rights": {
+        "read": {
+          "ceilings": ["owner", "chief", "manager", "member", "session"],
+          "defaults": ["owner", "chief", "manager"],
+          "params": null
+        },
+        "operate": {
+          "ceilings": ["owner", "chief", "manager"],
+          "defaults": ["owner", "chief", "manager"],
+          "params": null
+        },
+        "settle": {
+          "ceilings": ["owner", "chief"],
+          "defaults": ["owner", "chief"],
+          "params": null
+        }
+      }
+    },
+    "alfred": {
+      "rights": {
+        "read": {
+          "ceilings": ["owner", "chief", "manager", "member", "session", "worker", "reviewer"],
+          "defaults": ["owner", "chief", "manager", "member", "session"],
+          "params": null
+        },
+        "capture": {
+          "ceilings": ["owner", "chief", "manager", "member", "session"],
+          "defaults": ["owner", "chief", "session"],
+          "params": null
+        }
+      }
+    }
+  }
+}

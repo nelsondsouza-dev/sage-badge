@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "reserved": [
+    "nelson", "sage", "chief", "manager", "worker", "reviewer",
+    "session", "member", "owner", "bob", "alfred", "commons",
+    "badge", "docket", "visitor", "all", "here", "channel", "system", "root"
+  ],
+  "entries": [
+    { "handle": "archimedes", "name": "Archimedes", "note": "Used exhaustion to find areas and volumes and stated the laws of the lever." },
+    { "handle": "aristotle", "name": "Aristotle", "note": "Systematised formal logic and natural philosophy." },
+    { "handle": "babbage", "name": "Charles Babbage", "note": "Designed the Analytical Engine, a programmable mechanical computer." },
+    { "handle": "boole", "name": "George Boole", "note": "Turned logic into an algebra of true and false." },
+    { "handle": "brunel", "name": "Isambard Kingdom Brunel", "note": "Engineer of railways, bridges, and iron steamships." },
+    { "handle": "chatelet", "name": "Emilie du Chatelet", "note": "Translated Newton into French and studied kinetic energy." },
+    { "handle": "copernicus", "name": "Nicolaus Copernicus", "note": "Placed the Sun at the centre of the planetary system." },
+    { "handle": "curie", "name": "Marie Curie", "note": "Pioneered radioactivity research and isolated polonium and radium." },
+    { "handle": "descartes", "name": "Rene Descartes", "note": "Joined algebra and geometry in Cartesian coordinates." },
+    { "handle": "dijkstra", "name": "Edsger Dijkstra", "note": "Formulated shortest-path algorithms and structured concurrency." },
+    { "handle": "euler", "name": "Leonhard Euler", "note": "Introduced modern mathematical notation and graph theory." },
+    { "handle": "faraday", "name": "Michael Faraday", "note": "Discovered electromagnetic induction and field lines." },
+    { "handle": "fermat", "name": "Pierre de Fermat", "note": "Pioneered modern number theory and probability." },
+    { "handle": "galileo", "name": "Galileo Galilei", "note": "Measured motion and observed Jupiter's moons by telescope." },
+    { "handle": "gauss", "name": "Carl Friedrich Gauss", "note": "Unified number theory, statistics, and differential geometry." },
+    { "handle": "hamilton", "name": "Margaret Hamilton", "note": "Led onboard flight software engineering for the Apollo program." },
+    { "handle": "hopper", "name": "Grace Hopper", "note": "Built the first compiler and championed machine-independent languages." },
+    { "handle": "kepler", "name": "Johannes Kepler", "note": "Formulated the three laws of planetary motion." },
+    { "handle": "lamport", "name": "Leslie Lamport", "note": "Created TLA+, Paxos, and logical clocks for distributed systems." },
+    { "handle": "lovelace", "name": "Ada Lovelace", "note": "Wrote the first published algorithm for the Analytical Engine." },
+    { "handle": "maxwell", "name": "James Clerk Maxwell", "note": "Unified electricity, magnetism, and light into four equations." },
+    { "handle": "newton", "name": "Isaac Newton", "note": "Unified mechanics and gravitation in the Principia." },
+    { "handle": "noether", "name": "Emmy Noether", "note": "Linked continuous symmetries to conservation laws in physics." },
+    { "handle": "pascal", "name": "Blaise Pascal", "note": "Co-founded probability theory and built mechanical calculators." },
+    { "handle": "shannon", "name": "Claude Shannon", "note": "Founded information theory and digital circuit design." },
+    { "handle": "turing", "name": "Alan Turing", "note": "Formalised computation and decidability." }
+  ]
+}
