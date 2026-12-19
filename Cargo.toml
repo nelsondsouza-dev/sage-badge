@@ -5,9 +5,8 @@ edition = "2021"
 license = "Apache-2.0"
 authors = ["Nelson D'Souza"]
 repository = "https://github.com/nelsondsouza-dev/sage-badge"
-homepage = "https://github.com/nelsondsouza-dev/sage-badge"
 readme = "README.md"
-description = "The badge office: identity, doors, and client-bound sessions (ADR-0054)"
+description = "The badge office: identity, doors, and client-bound sessions"
 
 [lib]
 name = "sage_badge"
@@ -22,20 +21,19 @@ anyhow = "1.0"
 axum = { version = "0.8", features = ["json"] }
 chrono = { version = "0.4.31", features = ["serde"] }
 clap = { version = "4.5", features = ["derive", "env"] }
-dirs = "6.0"
+dirs = "7.0"
 hex = "0.4"
 landlock = "0.4"
 rand = "0.9"
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls", "stream", "query"] }
 ring = "0.17"
-rusqlite = "0.42"
+rusqlite = "0.44"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-sha2 = "0.10"
+sha2 = "0.11"
 subtle = "2.6"
 thiserror = "2.0"
 tokio = { version = "1.0", features = ["full"] }
-tower-http = { version = "0.6", features = ["trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 uuid = { version = "1.10", features = ["v4", "v7", "serde"] }
