@@ -42,8 +42,11 @@
 //! reports [`RulesetStatus::NotEnforced`], a [`Refusal`] is returned and the
 //! caller must not launch the agent unconfined.
 
-use std::path::{Path, PathBuf};
+#[cfg(target_os = "linux")]
+use std::path::Path;
+use std::path::PathBuf;
 
+#[cfg(target_os = "linux")]
 use landlock::{
     path_beneath_rules, Access, AccessFs, BitFlags, CompatLevel, Compatible, LandlockStatus,
     Ruleset, RulesetAttr, RulesetCreated, RulesetCreatedAttr, RulesetStatus, Scope, ABI,
@@ -57,6 +60,7 @@ use crate::error::Refusal;
 /// kernel supports (down to ABI v1) and reports the effective ABI in the
 /// [`SandboxOutcome`]; confinement fails closed only when nothing at all
 /// can be enforced.
+#[cfg(target_os = "linux")]
 const REQUESTED_ABI: ABI = ABI::V5;
 
 /// Standard system runtime roots granted read-only access when they exist.
@@ -66,6 +70,7 @@ const REQUESTED_ABI: ABI = ABI::V5;
 /// modify system files. `/proc/self` (only the confined process's own
 /// procfs entries) replaces a blanket `/proc` grant, keeping
 /// `/proc/<other_pid>/environ` and similar entries denied.
+#[cfg(target_os = "linux")]
 const SYSTEM_READ_ROOTS: &[&str] = &[
     "/usr",
     "/bin",
@@ -80,6 +85,7 @@ const UNAVAILABLE_FIX: &str = "run on a Linux kernel >= 5.13 built with \
     CONFIG_SECURITY_LANDLOCK=y and with Landlock enabled at boot (it must not \
     be disabled via `lsm=`); refusing to launch the agent without confinement";
 
+#[cfg(target_os = "linux")]
 const FAILED_FIX: &str = "ensure the worktree and the agent's own session \
     credential file exist before launching, and that the kernel supports \
     Landlock; refusing to launch the agent without confinement";
@@ -115,6 +121,7 @@ fn unavailable(cause: String) -> Refusal {
     Refusal::new("landlock_unavailable", cause, UNAVAILABLE_FIX)
 }
 
+#[cfg(target_os = "linux")]
 fn failed(cause: String) -> Refusal {
     Refusal::new("landlock_failed", cause, FAILED_FIX)
 }
@@ -132,6 +139,7 @@ fn failed(cause: String) -> Refusal {
 ///
 /// Fails closed with a `landlock_unavailable` [`Refusal`] when Landlock is
 /// not implemented or not enabled on the running kernel.
+#[cfg(target_os = "linux")]
 pub fn probe_landlock() -> Result<(), Refusal> {
     Ruleset::default()
         .set_compatibility(CompatLevel::HardRequirement)
@@ -145,6 +153,15 @@ pub fn probe_landlock() -> Result<(), Refusal> {
     Ok(())
 }
 
+/// Fail-closed Landlock probe on non-Linux platforms.
+#[cfg(not(target_os = "linux"))]
+pub fn probe_landlock() -> Result<(), Refusal> {
+    Err(unavailable(
+        "Landlock is only supported on Linux".to_owned(),
+    ))
+}
+
+#[cfg(target_os = "linux")]
 fn require_existing(path: &Path, what: &str, want_dir: bool) -> Result<(), Refusal> {
     let description = if want_dir { "directory" } else { "file" };
     match std::fs::metadata(path) {
@@ -162,6 +179,7 @@ fn require_existing(path: &Path, what: &str, want_dir: bool) -> Result<(), Refus
     }
 }
 
+#[cfg(target_os = "linux")]
 fn add_path_rules<I, P>(
     created: RulesetCreated,
     paths: I,
@@ -189,6 +207,7 @@ where
 /// ruleset as at least partially enforced; fails closed with a
 /// `landlock_unavailable` [`Refusal`] if the kernel reports
 /// [`RulesetStatus::NotEnforced`].
+#[cfg(target_os = "linux")]
 pub fn apply_landlock(policy: &SandboxPolicy) -> Result<SandboxOutcome, Refusal> {
     // Probe first so an unsupported kernel fails with the documented
     // `landlock_unavailable` code rather than a downstream ruleset error.
@@ -203,6 +222,15 @@ pub fn apply_landlock(policy: &SandboxPolicy) -> Result<SandboxOutcome, Refusal>
     restrict_created_ruleset(created)
 }
 
+/// Fail-closed Landlock confinement stub on non-Linux platforms.
+#[cfg(not(target_os = "linux"))]
+pub fn apply_landlock(_policy: &SandboxPolicy) -> Result<SandboxOutcome, Refusal> {
+    Err(unavailable(
+        "Landlock is only supported on Linux".to_owned(),
+    ))
+}
+
+#[cfg(target_os = "linux")]
 fn build_created_ruleset(
     policy: &SandboxPolicy,
     access_all: BitFlags<AccessFs>,
@@ -249,6 +277,7 @@ fn build_created_ruleset(
     Ok(created)
 }
 
+#[cfg(target_os = "linux")]
 fn restrict_created_ruleset(created: RulesetCreated) -> Result<SandboxOutcome, Refusal> {
     // `no_new_privs(true)` is already the ruleset default; stating it makes
     // the `PR_SET_NO_NEW_PRIVS` guarantee explicit at the call site.

@@ -15,6 +15,27 @@ flowchart LR
   STORE --> DB[(SQLite WAL)]
 ```
 
+## Install
+
+**Homebrew (macOS Apple Silicon & Linux):**
+
+```sh
+brew tap nelsondsouza-dev/tap
+brew install sage-badge
+```
+
+**Prebuilt binaries:** Download the archive for your platform and verify it with `SHA256SUMS.txt` on the [GitHub Releases](https://github.com/nelsondsouza-dev/sage-badge/releases) page.
+
+**Cargo:**
+
+```sh
+cargo binstall sage-badge
+# or build from source:
+cargo install --git https://github.com/nelsondsouza-dev/sage-badge sage-badge
+```
+
+(Once published on crates.io, `cargo install sage-badge` will also work.)
+
 ## Quick start
 
 Build the binary and run the local test suite:
