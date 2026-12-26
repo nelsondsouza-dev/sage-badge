@@ -2,6 +2,8 @@
 
 `sage-badge` is a standalone identity, capability, and client-bound session service backed by SQLite. It publishes the `sage_badge` library and the `badge` CLI binary, serving an HTTP API, an owner web dashboard, and a stdio MCP server from one canonical operation table.
 
+This is one of the tools I built for Sage, my personal assistant. [How Sage works](https://www.nelsondsouza.dev/work/sage).
+
 ```mermaid
 flowchart LR
   CLI[badge CLI] --> HTTP[HTTP API]
